@@ -12,9 +12,15 @@ export const createCamara = async (camara) => {
 };
 
 export const updateCamara = async (id, camara) => {
-  const res = await axiosClient.put(`/camaras/${id}`, camara);
+  const { nombre, ubicacion, url_stream } = camara;
+  const res = await axiosClient.put(`/camaras/${id}`, {
+    nombre,
+    ubicacion,
+    url_stream,
+  });
   return res.data;
 };
+
 
 export const deleteCamara = async (id) => {
   const res = await axiosClient.delete(`/camaras/${id}`);
