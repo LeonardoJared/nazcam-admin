@@ -249,44 +249,14 @@ const Dashboard = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      {/* CABECERA */}
-      <Stack
-        direction={{ xs: "column", md: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", md: "center" }}
-        sx={{ mb: 1 }}
-        spacing={2}
-      >
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-            Dashboard general
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Vista resumida de la actividad del sistema: alertas, usuarios,
-            cámaras y reportes.
-          </Typography>
-        </Box>
+      <Stack>
         <Stack spacing={0.5} alignItems={{ xs: "flex-start", md: "flex-end" }}>
-          <Typography variant="caption" color="text.secondary">
-            Última actualización
-          </Typography>
           <Stack direction="row" spacing={1} alignItems="center">
-            <Typography variant="caption">
+            <Typography>
               {lastUpdate
                 ? lastUpdate.toLocaleString()
                 : "Sincronizando datos..."}
             </Typography>
-            <Tooltip title="Actualizar ahora">
-              <span>
-                <IconButton
-                  size="small"
-                  onClick={cargarTodo}
-                  disabled={cargando}
-                >
-                  <RefreshIcon fontSize="small" />
-                </IconButton>
-              </span>
-            </Tooltip>
           </Stack>
         </Stack>
       </Stack>
