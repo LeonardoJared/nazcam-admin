@@ -9,8 +9,6 @@ import {
   Stack,
   Chip,
   Divider,
-  IconButton,
-  Tooltip,
   LinearProgress,
 } from "@mui/material";
 
@@ -22,7 +20,6 @@ import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import InsightsIcon from "@mui/icons-material/Insights";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
-import RefreshIcon from "@mui/icons-material/Refresh";
 
 import {
   BarChart,
@@ -186,8 +183,6 @@ const Dashboard = () => {
     dataPorFuente.find((f) => f.fuente === "IA")?.total ?? 0;
   const alertasCiudadano =
     dataPorFuente.find((f) => f.fuente === "CIUDADANO")?.total ?? 0;
-  const alertasSupervisor =
-    dataPorFuente.find((f) => f.fuente === "SUPERVISOR")?.total ?? 0;
 
   const tipoTop =
     dataPorTipo.length > 0
@@ -331,11 +326,6 @@ const Dashboard = () => {
             <Chip
               size="small"
               label={`Alertas ciudadano: ${alertasCiudadano}`}
-              variant="outlined"
-            />
-            <Chip
-              size="small"
-              label={`Alertas supervisor: ${alertasSupervisor}`}
               variant="outlined"
             />
             <Chip
