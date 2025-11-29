@@ -20,6 +20,7 @@ import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import InsightsIcon from "@mui/icons-material/Insights";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import SmartToyIcon from "@mui/icons-material/SmartToy";
 
 import {
   BarChart,
@@ -33,9 +34,15 @@ import {
   Pie,
   Cell,
   Legend,
+  LineChart,
+  Line,
 } from "recharts";
 
-import { getAlertasStats } from "../api/alertasApi";
+import {
+  getAlertasStats,
+  getIaStatsResumen,
+  getIaTimeline,
+} from "../api/alertasApi";
 import { getUsuariosStats } from "../api/usuariosApi";
 import { getCamarasStats } from "../api/camarasApi";
 import { getReportesStats } from "../api/reportesApi";
@@ -56,6 +63,9 @@ const ORIGEN_COLORS = {
 
 const Dashboard = () => {
   const [alertasStats, setAlertasStats] = useState(null);
+  const [iaStats, setIaStats] = useState(null);
+  const [iaTimeline, setIaTimeline] = useState([]);
+
   const [usuariosStats, setUsuariosStats] = useState(null);
   const [camarasStats, setCamarasStats] = useState(null);
   const [reportesStats, setReportesStats] = useState(null);
@@ -80,6 +90,21 @@ const Dashboard = () => {
       setError(msg);
       setCargando(false);
       return;
+    }
+
+    // IA: stats + timeline
+    try {
+      const iaRes = await getIaStatsResumen();
+      setIaStats(iaRes);
+    } catch (err) {
+      console.warn("No se pudieron cargar stats de IA:", err);
+    }
+
+    try {
+      const tlRes = await getIaTimeline({ dias: 7 });
+      setIaTimeline(Array.isArray(tlRes) ? tlRes : []);
+    } catch (err) {
+      console.warn("No se pudo cargar timeline IA:", err);
     }
 
     try {
@@ -175,7 +200,7 @@ const Dashboard = () => {
   const dataPorFuente = Array.isArray(por_fuente)
     ? por_fuente.map((i) => ({
         ...i,
-        fuente: i.fuente || "OTRO",
+        fuente: i.fuente || i.tipo_origen || "OTRO",
       }))
     : [];
 
@@ -242,6 +267,26 @@ const Dashboard = () => {
 
   const tasaValidacion = pctValidadas;
 
+  /* ========= IA: STATS RESUMEN ========= */
+  const iaTotales = iaStats?.totales || {};
+  const iaTasas = iaStats?.tasas || {};
+  const iaPorTipo = iaStats?.por_tipo || [];
+  const iaTopCamaras = iaStats?.top_camaras_fp || [];
+
+  const iaTotal = iaTotales.total_ia ?? 0;
+  const iaValidas = iaTotales.total_ia_validas ?? 0;
+  const iaDescartadas = iaTotales.total_ia_descartadas ?? 0;
+  const iaPrecisionPct = Math.round((iaTasas.precision_global || 0) * 100);
+  const iaFpRatePct = Math.round((iaTasas.false_positive_rate || 0) * 100);
+  const iaCoveragePct = Math.round((iaTasas.cobertura_feedback || 0) * 100);
+
+  const iaTimelineData = Array.isArray(iaTimeline)
+    ? iaTimeline.map((r) => ({
+        fecha: r.fecha,
+        total: r.total,
+      }))
+    : [];
+
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
       <Stack>
@@ -292,7 +337,7 @@ const Dashboard = () => {
         </Grid>
       </Grid>
 
-      {/* FILA 1.5: MÉTRICAS RÁPIDAS (chips horizontales) */}
+      {/* FILA 1.5: MÉTRICAS RÁPIDAS */}
       <Paper
         sx={{
           p: 1.8,
@@ -424,7 +469,7 @@ const Dashboard = () => {
           </Paper>
         </Grid>
 
-        {/* Derecha: 2 cards apiladas (cámaras + origen) */}
+        {/* Derecha: cámaras + origen */}
         <Grid item xs={12} md={5}>
           <Grid container spacing={2}>
             <Grid item xs={12}>
@@ -675,7 +720,7 @@ const Dashboard = () => {
                 >
                   Reportes por impacto
                 </Typography>
-                {(!porImpacto || porImpacto.length === 0) ? (
+                {!porImpacto || porImpacto.length === 0 ? (
                   <Typography variant="body2" color="text.secondary">
                     No hay datos de impacto de reportes.
                   </Typography>
@@ -716,7 +761,151 @@ const Dashboard = () => {
         </Grid>
       </Grid>
 
-      {/* FILA 4: DESEMPEÑO + INSIGHTS EN UNA SOLA TARJETA */}
+      {/* FILA IA: rendimiento del módulo de IA */}
+      <Paper
+        sx={{
+          p: 2.5,
+          borderRadius: 3,
+          boxShadow: "0 10px 25px rgba(15,23,42,0.08)",
+        }}
+      >
+        <Grid container spacing={3}>
+          <Grid item xs={12} md={7}>
+            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+              <SmartToyIcon fontSize="small" color="primary" />
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                Desempeño de la IA (últimos días)
+              </Typography>
+            </Stack>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mb: 2 }}
+            >
+              Volumen de alertas generadas por el módulo de IA por día.
+            </Typography>
+
+            {iaTimelineData.length === 0 ? (
+              <Typography variant="body2" color="text.secondary">
+                Aún no hay suficientes alertas IA para mostrar el timeline.
+              </Typography>
+            ) : (
+              <Box sx={{ width: "100%", height: 240 }}>
+                <ResponsiveContainer>
+                  <LineChart data={iaTimelineData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="fecha" />
+                    <YAxis allowDecimals={false} />
+                    <ChartTooltip />
+                    <Line
+                      type="monotone"
+                      dataKey="total"
+                      stroke="#6366f1"
+                      strokeWidth={2}
+                      dot
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </Box>
+            )}
+          </Grid>
+
+          <Grid item xs={12} md={5}>
+            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+              <InsightsIcon fontSize="small" color="secondary" />
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                Calidad de detecciones IA
+              </Typography>
+            </Stack>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mb: 2 }}
+            >
+              Métricas basadas en validaciones de supervisores sobre las
+              alertas generadas por la IA.
+            </Typography>
+
+            <Stack spacing={1.2} sx={{ mb: 2 }}>
+              <Chip
+                size="small"
+                variant="outlined"
+                label={`Alertas IA totales: ${iaTotal}`}
+              />
+              <Chip
+                size="small"
+                variant="outlined"
+                label={`Válidas: ${iaValidas} · Desc. por supervisor: ${iaDescartadas}`}
+              />
+              <Chip
+                size="small"
+                variant="outlined"
+                label={`Precisión aprox. IA: ${iaPrecisionPct}%`}
+              />
+              <Chip
+                size="small"
+                variant="outlined"
+                label={`Falsos positivos (tasa): ${iaFpRatePct}%`}
+              />
+              <Chip
+                size="small"
+                variant="outlined"
+                label={`Cobertura feedback: ${iaCoveragePct}% de alertas IA tienen feedback`}
+              />
+            </Stack>
+
+            {iaPorTipo && iaPorTipo.length > 0 && (
+              <>
+                <Typography
+                  variant="subtitle2"
+                  sx={{ fontWeight: 600, mb: 1 }}
+                >
+                  Alertas IA por tipo
+                </Typography>
+                <Box sx={{ width: "100%", height: 180, mb: 2 }}>
+                  <ResponsiveContainer>
+                    <BarChart data={iaPorTipo}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="tipo" />
+                      <YAxis allowDecimals={false} />
+                      <ChartTooltip />
+                      <Bar dataKey="total" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </Box>
+              </>
+            )}
+
+            {iaTopCamaras && iaTopCamaras.length > 0 && (
+              <>
+                <Typography
+                  variant="subtitle2"
+                  sx={{ fontWeight: 600, mb: 1 }}
+                >
+                  Cámaras con más falsos positivos IA
+                </Typography>
+                <Stack spacing={0.5}>
+                  {iaTopCamaras.map((c) => (
+                    <Typography
+                      key={c.camara_id}
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      •{" "}
+                      <strong>
+                        {c.nombre} ({c.ubicacion || "sin ubicación"})
+                      </strong>{" "}
+                      – {c.false_positives} falsos positivos
+                    </Typography>
+                  ))}
+                </Stack>
+              </>
+            )}
+          </Grid>
+        </Grid>
+      </Paper>
+
+      {/* FILA 4: DESEMPEÑO GENERAL + INSIGHTS */}
       <Paper
         sx={{
           p: 2.5,
