@@ -134,7 +134,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     cargarTodo();
-    const id = setInterval(cargarTodo, 30000);
+    const id = setInterval(cargarTodo, 30000); // refresco cada 30s
     return () => clearInterval(id);
   }, []);
 
@@ -204,8 +204,7 @@ const Dashboard = () => {
       }))
     : [];
 
-  const alertasIA =
-    dataPorFuente.find((f) => f.fuente === "IA")?.total ?? 0;
+  const alertasIA = dataPorFuente.find((f) => f.fuente === "IA")?.total ?? 0;
   const alertasCiudadano =
     dataPorFuente.find((f) => f.fuente === "CIUDADANO")?.total ?? 0;
 
@@ -289,12 +288,13 @@ const Dashboard = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+      {/* Fecha/hora de última actualización */}
       <Stack>
         <Stack spacing={0.5} alignItems={{ xs: "flex-start", md: "flex-end" }}>
           <Stack direction="row" spacing={1} alignItems="center">
-            <Typography>
+            <Typography variant="body2" color="text.secondary">
               {lastUpdate
-                ? lastUpdate.toLocaleString()
+                ? `Última actualización: ${lastUpdate.toLocaleString()}`
                 : "Sincronizando datos..."}
             </Typography>
           </Stack>
@@ -395,7 +395,7 @@ const Dashboard = () => {
             sx={{
               p: 2.5,
               borderRadius: 3,
-              boxShadow: "0 12px 30px rgba(15,23,42,0.10)",
+              boxShadow: "0 12px 30px rgba(15,23,42,0.1)",
             }}
           >
             <Stack
@@ -771,7 +771,12 @@ const Dashboard = () => {
       >
         <Grid container spacing={3}>
           <Grid item xs={12} md={7}>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1}
+              sx={{ mb: 1 }}
+            >
               <SmartToyIcon fontSize="small" color="primary" />
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 Desempeño de la IA (últimos días)
@@ -811,7 +816,12 @@ const Dashboard = () => {
           </Grid>
 
           <Grid item xs={12} md={5}>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1}
+              sx={{ mb: 1 }}
+            >
               <InsightsIcon fontSize="small" color="secondary" />
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 Calidad de detecciones IA
@@ -915,7 +925,12 @@ const Dashboard = () => {
       >
         <Grid container spacing={3}>
           <Grid item xs={12} md={7}>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1}
+              sx={{ mb: 1 }}
+            >
               <TrendingUpIcon fontSize="small" color="primary" />
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 Indicadores de desempeño de alertas
@@ -947,7 +962,12 @@ const Dashboard = () => {
           </Grid>
 
           <Grid item xs={12} md={5}>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1}
+              sx={{ mb: 1 }}
+            >
               <InsightsIcon fontSize="small" color="secondary" />
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 Insights rápidos
